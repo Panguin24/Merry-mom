@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Merry Christmas คุณแม่</title>
+<meta name="claude:search" content="An animated Christmas greeting card with a rotating 3D pink rose bouquet that forms from stardust in a starry galaxy. Tap the sky to send hearts and petals, play a music box tune, or reveal a message in Thai for mom.">
+<link href="https://fonts.googleapis.com/css2?family=Parisienne&family=Mitr:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;color-scheme:dark;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#ffe9f1;font-family:Mitr,sans-serif;font-weight:300}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+h1{position:fixed;top:calc(4vh + env(safe-area-inset-top,0px));left:0;right:0;margin:0;text-align:center;font:400 clamp(42px,10vw,82px)/1.35 'Parisienne',cursive;pointer-events:none;background:linear-gradient(180deg,#fff6f1,#efc7c2 55%,#d9a3a6);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px #e79ab055)}
+nav{position:fixed;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:0 12px}
+button{font:400 15px Mitr,sans-serif;color:#fff;background:#ff4f9422;border:1px solid #ff9cc2;border-radius:30px;padding:10px 20px;cursor:pointer;backdrop-filter:blur(6px)}
+button:hover{background:#ff4f9466}
+#card{position:fixed;left:50%;top:50%;width:min(330px,84vw);transform:translate(-50%,-50%) scale(.6);opacity:0;visibility:hidden;transition:.5s;background:#1b0712ee;border:1px solid #ff9cc2;border-radius:22px;padding:26px;text-align:center;line-height:1.9;box-shadow:0 0 50px #ff3d8b88}
+#card.on{opacity:1;visibility:visible;transform:translate(-50%,-50%) scale(1)}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<h1>Merry Christmas</h1>
+<div id="card">
+  <p>ถึงคุณแม่ที่รัก<br>สุขสันต์วันคริสต์มาสนะ<br>ขอให้แม่สุขภาพแข็งแรง ยิ้มได้ทุกวัน<br>ขอบคุณที่ดูแลกันมาตลอด<br>รักแม่ที่สุดในจักรวาลเลย 💗</p>
+  <button id="close">ปิดการ์ด</button>
+</div>
+<nav>
+  <button id="open">💌 เปิดการ์ดถึงแม่</button>
+  <button id="music">🎵 เปิดเพลง</button>
+  <button id="again">✨ ก่อตัวอีกครั้ง</button>
+</nav>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),TAU=Math.PI*2,R=(a,b)=>a+Math.random()*(b-a);
+let W,H,stars=[],bits=[],shoot=null,start=performance.now();
+function resize(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);
+  stars=Array.from({length:Math.min(450,W*H/2500)},()=>({x:R(0,W),y:R(0,H),r:R(.3,1.6),p:R(0,TAU)}))}
+addEventListener('resize',resize);resize();
+
+// 3D stardust bouquet
+const P=[];
+function add(px,py,pz,col,at,size=2.7){
+  P.push({x:px,y:py,z:pz,col,at,size,sx:R(-420,420),sy:R(-420,420),sz:R(-420,420),tw:R(0,TAU)});
+}
+const hsl=(h,sat,l)=>`hsl(${h} ${sat}% ${Math.round(l/3)*3}%)`;
+const N=24;
+for(let n=0;n<N;n++){
+  const cp=1-(n+.5)/N*.88,sp=Math.sqrt(1-cp*cp),th=n*2.39996;
+  const nx=sp*Math.cos(th),ny=cp,nz=sp*Math.sin(th);
+  const ux=-Math.sin(th),uz=Math.cos(th),vx=ny*uz,vy=nz*ux-nx*uz,vz=-ny*ux;
+  const cx=nx*140,cy=ny*120+25,cz=nz*140,hue=[335,342,329][n%3],at=2.6+n*.24;
+  const put=(r,a,h,col)=>{const u=Math.cos(a)*r,v=Math.sin(a)*r;
+    add(cx+ux*u+vx*v+nx*h,cy+vy*v+ny*h,cz+uz*u+vz*v+nz*h,col,at+R(0,.9))};
+  for(let i=0;i<90;i++)put(42*Math.sqrt(Math.random()),R(0,TAU),R(-6,0),hsl(hue,70,36));
+  for(let k=0;k<12;k++){
+    const rr=4+k*3.5,a0=k*2.4+n,span=k<4?4.2:2.5,cnt=16+k*5;
+    for(let i=0;i<cnt;i++){
+      const q=i/cnt,d=Math.random()**2,bow=Math.sin(q*Math.PI);
+      put(rr+bow*5-d*4,a0+q*span,26-k*1.9+bow*5-d*6,hsl(hue,92,82-d*38));
+    }
+  }
+}
+// wrapping paper and tail
+for(let i=0;i<5200;i++){
+  const q=Math.random(),a=R(0,TAU),wave=Math.abs(Math.sin(a*3.5));
+  const r=28+q**.8*(135+q*q*45*wave),y=-85+q*(125+q*q*35*wave);
+  const l=72+18*Math.sin(a*14+q*3)+R(-5,8);
+  add(Math.cos(a)*r,y,Math.sin(a)*r,hsl(330,25,q>.96?97:l),(y+180)/80+R(0,.8));
+}
+for(let i=0;i<1600;i++){
+  const q=Math.random(),a=R(0,TAU),r=28+q*38+Math.sin(a*7)*7*q;
+  add(Math.cos(a)*r,-85-q*85,Math.sin(a)*r,hsl(330,22,70+20*Math.sin(a*9)),R(0,1.2));
+}
+for(let i=0;i<1000;i++){ // ribbon
+  const a=R(0,TAU);
+  add(Math.cos(a)*(31+R(0,3)),-85+R(-7,7),Math.sin(a)*(31+R(0,3)),hsl(338,90,62+R(-6,12)),1.6+R(0,1));
+}
+for(let i=0;i<1400;i++){ // leaves
+  const a=R(0,TAU),r=R(95,160);
+  add(Math.cos(a)*r,R(25,55),Math.sin(a)*r,hsl(150,45,R(18,36)),2+R(0,1.5));
+}
+
+let spin=0,drag=null,last=0;
+const B=Array.from({length:48},()=>[]);
+function bouquet(t){
+  const k=Math.min(W/430,H/640),cy=H*.52,dt=Math.min(.05,t-last>0?t-last:0);last=t;
+  if(drag===null)spin+=dt*.45;
+  const ca=Math.cos(spin),sa=Math.sin(spin),cb=Math.cos(.42),sb=Math.sin(.42);
+  B.forEach(b=>b.length=0);
+  for(const p of P){
+    let q=(t-p.at)/1.3;if(q<=0)continue;q=Math.min(1,q);
+    const e=1-(1-q)**3,px=p.sx+(p.x-p.sx)*e,py=p.sy+(p.y-p.sy)*e,pz=p.sz+(p.z-p.sz)*e;
+    const rx=px*ca+pz*sa,rz=pz*ca-px*sa,ry=py*cb-rz*sb,d=py*sb+rz*cb,f=700/(700-Math.max(-500,Math.min(450,d)));
+    p.X=W/2+rx*f*k;p.Y=cy-ry*f*k;p.S=p.size*f*k;p.q=q;
+    B[Math.max(0,Math.min(47,(d+240)/10|0))].push(p);
+  }
+  for(const b of B)for(const p of b){
+    const flash=Math.sin(t*3+p.tw*9)>.992;
+    x.fillStyle=flash||p.q<.6?'#fff':p.col;
+    const z=flash?p.S*1.8:p.S;x.fillRect(p.X-z/2,p.Y-z/2,z,z);
+  }
+  // sparkles
+  x.fillStyle='#fff';
+  for(let i=0;i<14;i++){
+    const s=stars[i*7%stars.length],z=Math.max(0,Math.sin(t*1.7+i*2))*8;
+    x.fillRect(s.x-z,s.y-.5,z*2,1);x.fillRect(s.x-.5,s.y-z,1,z*2);
+  }
+}
+
+function burst(px,py,n){for(let i=0;i<n;i++)bits.push({x:px,y:py,vx:R(-3,3),vy:R(-5,1),s:R(10,24),life:1,ch:['💗','🌸','✨'][i%3]})}
+
+function frame(now){
+  const t=(now-start)/1000;
+  x.fillStyle='#000';x.fillRect(0,0,W,H);
+  [[.2,.3,'#4b1d7a'],[.85,.6,'#8a1f5c'],[.3,.85,'#16306e']].forEach(([a,b,col],i)=>{
+    const px=W*a+Math.sin(t*.1+i)*40,py=H*b,r=Math.max(W,H)*.45,g=x.createRadialGradient(px,py,0,px,py,r);
+    g.addColorStop(0,col+'55');g.addColorStop(1,col+'00');x.fillStyle=g;x.fillRect(0,0,W,H)});
+  x.fillStyle='#fff';
+  for(const s of stars){x.globalAlpha=.35+.65*Math.abs(Math.sin(t+s.p));x.beginPath();x.arc(s.x,s.y,s.r,0,TAU);x.fill()}
+  x.globalAlpha=1;
+  if(!shoot&&Math.random()<.008)shoot={x:R(0,W),y:R(0,H*.4),life:1};
+  if(shoot){const g=x.createLinearGradient(shoot.x,shoot.y,shoot.x-110,shoot.y-55);g.addColorStop(0,'#fff');g.addColorStop(1,'#fff0');
+    x.strokeStyle=g;x.lineWidth=2;x.globalAlpha=shoot.life;x.beginPath();x.moveTo(shoot.x,shoot.y);x.lineTo(shoot.x-110,shoot.y-55);x.stroke();
+    x.globalAlpha=1;shoot.x+=9;shoot.y+=4.5;if((shoot.life-=.018)<=0)shoot=null}
+  bouquet(t);
+  if(Math.random()<.08)bits.push({x:R(0,W),y:-20,vx:R(-.5,.5),vy:0,s:R(8,16),life:1.6,ch:Math.random()<.5?'❄':'🌸'});
+  x.textAlign='center';x.fillStyle='#fff';
+  bits=bits.filter(b=>b.life>0);
+  for(const b of bits){b.x+=b.vx;b.y+=b.vy;b.vy=Math.min(b.vy+.06,1.4);b.life-=.005;
+    x.globalAlpha=Math.max(0,Math.min(1,b.life));x.font=b.s+'px serif';x.fillText(b.ch,b.x,b.y)}
+  x.globalAlpha=1;
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+c.addEventListener('pointerdown',e=>{drag=e.clientX;c.setPointerCapture(e.pointerId);burst(e.clientX,e.clientY,10)});
+c.addEventListener('pointermove',e=>{if(drag!==null){spin+=(e.clientX-drag)*.01;drag=e.clientX}});
+c.onpointerup=c.onpointercancel=()=>drag=null;
+
+const card=document.getElementById('card');
+document.getElementById('open').onclick=()=>{card.classList.add('on');burst(W/2,H/2,60)};
+document.getElementById('close').onclick=()=>card.classList.remove('on');
+document.getElementById('again').onclick=()=>{start=performance.now();burst(W/2,H/2,30)};
+
+// Jingle Bells (music box)
+const tune="E E E- E E E- E G C D E--- F F F F F E E E E D D E D- G-".split(' ');
+const hz={C:523,D:587,E:659,F:698,G:784};
+let ac,timer,i=0;
+function note(){
+  const n=tune[i++%tune.length],o=ac.createOscillator(),g=ac.createGain(),now=ac.currentTime;
+  o.type='triangle';o.frequency.value=hz[n[0]];
+  g.gain.setValueAtTime(.16,now);g.gain.exponentialRampToValueAtTime(.001,now+.9);
+  o.connect(g).connect(ac.destination);o.start();o.stop(now+1);
+  timer=setTimeout(note,280*n.length);
+}
+const m=document.getElementById('music');
+m.onclick=()=>{
+  if(timer){clearTimeout(timer);timer=0;m.textContent='🎵 เปิดเพลง';return}
+  ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();i=0;note();m.textContent='🔇 ปิดเพลง';
+};
+</script>
+</body>
+</html>
